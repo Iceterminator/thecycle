@@ -71,8 +71,8 @@ func run_client() -> void:
 	var ship := world().evac_ship
 	if not await wait_until(func() -> bool: return ship.state == EvacShip.State.LANDED, Config.EVAC_FLIGHT_TIME + 5.0, "navette posée"):
 		return
-	# Dans la soute (plancher à 1,5 m au-dessus de la navette).
-	move_self(ship.global_position + Vector3(0.0, 1.7, 0.0))
+	# Dans la soute (plancher à 2,43 m au-dessus de la navette).
+	move_self(ship.global_position + Vector3(0.0, 2.6, 0.0))
 	if not await wait_until(func() -> bool: return me.is_evacuated, rules.evac_board_time + 5.0, "embarqué (is_evacuated)"):
 		return
 	if not await wait_until(func() -> bool: return not _results.is_empty(), 15.0, "résultats de fin reçus"):

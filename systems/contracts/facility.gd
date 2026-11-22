@@ -1,13 +1,15 @@
 class_name Facility
 extends ContractSite
 ## Contrat « Station à réactiver ». Autour de l'ordinateur central, data.count nœuds
-## recouverts de biomasse. Maintenir E (hold_time) sur un nœud le nettoie et l'active,
+## recouverts de biomasse. Maintenir E (hold_time) sur un nœud le nettoie et l'active (+data.node_points
+## point d'objectif),
 ## mais fait apparaître une vague (waves[0]) qui attaque celui qui l'a activé :
 ## mieux vaut les activer un par un. Une fois tous actifs, maintenir E sur l'ordinateur
 ## central -> data.points point d'objectif (paliers de data.track). Le site redevient utilisable après Config.match_rules.contract_reset_delay.
-## Champs utilisés : count, radius, hold_time, points, waves, monster_*_mult, color.
+## Champs utilisés : count, radius, hold_time, points, node_points, waves, monster_*_mult, color.
 
 const PART_SCRIPT := preload("res://systems/contracts/contract_part.gd")
+const FacilityVisual := preload("res://systems/contracts/facility_visual.gd")
 
 var active_mask: int = 0   ## synchronisé : bit i = nœud i actif
 var done: bool = false     ## synchronisé
@@ -15,6 +17,7 @@ var done: bool = false     ## synchronisé
 var _parts: Array[ContractPart] = []
 var _blobs: Array[Node3D] = []
 var _lamps: Array[Node3D] = []
+var _computer_lamp: Node3D
 
 
 func _sync_props() -> Array[String]:
@@ -22,17 +25,7 @@ func _sync_props() -> Array[String]:
 
 
 func _build_visual() -> void:
-	add_cylinder_collision(0.9, 2.2)
-	var desk := BoxMesh.new()
-	desk.size = Vector3(1.6, 2.2, 1.0)
-	var d := make_mesh(desk, Color(0.35, 0.38, 0.45))
-	d.position.y = 1.1
-	add_child(d)
-	var screen := BoxMesh.new()
-	screen.size = Vector3(1.2, 0.7, 0.05)
-	var s := make_mesh(screen, data.color, true)
-	s.position = Vector3(0, 1.5, 0.53)
-	add_child(s)
+	_computer_lamp = FacilityVisual.build_computer(self)
 	for i in data.count:
 		var part: ContractPart = PART_SCRIPT.new()
 		part.name = "Noeud%d" % i
@@ -40,31 +33,11 @@ func _build_visual() -> void:
 		part.index = i
 		var a := TAU * i / data.count
 		part.position = Vector3(cos(a), 0, sin(a)) * data.radius
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(1.2, 1.6, 1.2)
-		shape.shape = box
-		shape.position.y = 0.8
-		part.add_child(shape)
-		var core := BoxMesh.new()
-		core.size = Vector3(1.0, 1.6, 1.0)
-		var c := make_mesh(core, Color(0.4, 0.42, 0.5))
-		c.position.y = 0.8
-		part.add_child(c)
-		var blob := SphereMesh.new()
-		blob.radius = 0.9
-		blob.height = 1.4
-		var b := make_mesh(blob, Color(0.55, 0.3, 0.15))
-		b.position.y = 0.8
-		part.add_child(b)
-		var lamp := make_mesh(SphereMesh.new(), data.color, true)
-		lamp.scale = Vector3.ONE * 0.4
-		lamp.position.y = 1.9
-		part.add_child(lamp)
+		var built := FacilityVisual.build_node(part, data.color)
 		add_child(part)
 		_parts.append(part)
-		_blobs.append(b)
-		_lamps.append(lamp)
+		_blobs.append(built[0])
+		_lamps.append(built[1])
 
 
 func _refresh() -> void:
@@ -74,6 +47,7 @@ func _refresh() -> void:
 		n += int(on)
 		_blobs[i].visible = not on
 		_lamps[i].visible = on
+	_computer_lamp.visible = done
 	if done:
 		_label.text = "%s\nRéactivée — de nouveau disponible bientôt" % data.display_name
 	else:
@@ -127,6 +101,7 @@ func part_interact(i: int, player: Player) -> void:
 	if done or active_mask & (1 << i) != 0:
 		return
 	active_mask |= 1 << i
+	player.score.add_objective_points(data.track, data.node_points)
 	if not data.waves.is_empty():
 		spawn_wave(data.waves[0], _parts[i].global_position, player)
 

@@ -10,21 +10,22 @@
 [resource]
 ; Origine (Drone Salvage) : points par drone selon son état (100 / 70 / 40), +3 Fame au décollage réussi.
 ; Estimé : seuils d'état (80 % / 40 % de PV), PV des drones et du porteur, launch_time (60 s),
-; rayon de déclenchement, composition de la meute et des vagues de décollage.
+; distances des drones, composition de la meute et des vagues de décollage.
 script = ExtResource("1_c")
 id = &"drones"
 display_name = "Drones en panne"
 color = Color(0.7, 0.85, 1, 1)
 count = 3
-target_health = 400.0
+target_health = 800.0
 radius = 5.0
 waves = Array[ExtResource("2_camp")]([ExtResource("3_w1"), ExtResource("4_w2")])
 track = ExtResource("9_track")
 faction = 2
-trigger_radius = 60.0
+drone_distance_min = 20.0
+drone_distance_max = 40.0
 pack = ExtResource("5_pack")
 launch_time = 60.0
-carrier_health = 1500.0
+carrier_health = 3000.0
 launch_fame = 3
 condition_thresholds = PackedFloat32Array(0.8, 0.4)
 condition_points = PackedInt32Array(100, 70, 40)

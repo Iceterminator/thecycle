@@ -84,6 +84,7 @@ const MONSTER_KILLER_ID := -1            # killer_id quand un joueur est tué pa
 const DROP_POD_FALL_TIME := 3.0          # délai entre l'achat et l'atterrissage de la capsule (s)
 const DROP_POD_DISTANCE := 3.0           # la capsule tombe à cette distance devant le joueur (m)
 const DROP_POD_HEIGHT := 60.0            # hauteur de départ de la capsule (m)
+const DROP_POD_ITEM_HEIGHT := 0.85       # objet livré posé sur le plateau du pilier (m au-dessus du sol)
 
 # --- Menu admin (touche 0, tests) ---
 const ADMIN_MENU_ENABLED := true         # false = le serveur refuse toutes les demandes admin

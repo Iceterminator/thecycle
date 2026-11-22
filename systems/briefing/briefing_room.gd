@@ -7,8 +7,10 @@ extends Node3D
 ## Construite en local sur tous les peers par World (décor : rien ne passe par le réseau).
 
 const BuildRoom := preload("res://systems/briefing/briefing_room_build.gd")
+const DECOR: PackedScene = preload("res://assets/models/props/salle_briefing.glb")  ## salle Tripo en miroir (portes à z 1,3 à 5 m)
 const ORIGIN := Vector3(0, 48, -182)  ## centre du sol (hors des murs de la carte, au nord)
-const SIZE := Vector3(26, 7, 18)      ## intérieur : largeur (x), hauteur, profondeur (z)
+const SIZE := Vector3(25.3, 7, 17)     ## intérieur : largeur (x), hauteur, profondeur (z) = le modèle
+const BOARD_Z := -3.5                 ## tableau sur le mur de gauche, derrière la porte
 const SPAWN_COLUMNS := 7
 
 var _world: World
@@ -24,7 +26,7 @@ static func spawn_point(index: int) -> Vector3:
 func _ready() -> void:
 	_world = get_parent() as World
 	position = ORIGIN
-	BuildRoom.build(self, SIZE)
+	BuildRoom.build(self, SIZE, DECOR)
 	if DisplayServer.get_name() == "headless":
 		return
 	var holo := BriefingHologram.new()
@@ -34,7 +36,7 @@ func _ready() -> void:
 	var board := BriefingBoard.new()
 	board.name = "Tableau"
 	board.world = _world
-	board.position = Vector3(-SIZE.x / 2.0 + 0.1, 3.2, -1.0)
+	board.position = Vector3(-SIZE.x / 2.0 + 0.1, 3.2, BOARD_Z)
 	board.rotation.y = PI / 2.0
 	add_child(board)
 

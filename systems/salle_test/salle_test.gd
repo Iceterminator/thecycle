@@ -2,8 +2,8 @@ class_name SalleTest
 extends Node3D
 ## Salle de test (Niveaux.SALLE_TEST) : grande plateforme hors de la carte, construite sur chaque peer
 ## (décor local). Zones : armurerie (armes, gadgets, capacités, objets au sol), bestiaire (monstres
-## figés), galerie (textures du sol, modèles du décor), téléporteur de retour au lobby.
-## Le serveur y entretient les objets et les monstres (salle_test_stock.gd).
+## figés), galerie (textures du sol, modèles du décor), quêtes (toutes, recréées), téléporteur de retour au lobby.
+## Le serveur y entretient les objets et les monstres (salle_test_stock.gd), et les quêtes (salle_test_quetes.gd).
 ## Coordonnées locales : sol à y = 0, centre (0, 0) = point d'arrivée.
 
 const Build := preload("res://systems/briefing/briefing_room_build.gd")
@@ -11,10 +11,11 @@ const Plan := preload("res://systems/salle_test/salle_test_plan.gd")
 const Galerie := preload("res://systems/salle_test/salle_test_galerie.gd")
 const Stock := preload("res://systems/salle_test/salle_test_stock.gd")
 const Sortie := preload("res://systems/salle_test/salle_test_sortie.gd")
+const Quetes := preload("res://systems/salle_test/salle_test_quetes.gd")
 
 const ORIGIN := Vector3(0, 80, 420)       ## loin de la carte (au sud, en hauteur)
 const SOL_MIN := Vector2(-72, -62)        ## coin du sol (x, z)
-const SOL_MAX := Vector2(72, 104)
+const SOL_MAX := Vector2(72, 240)
 const COULEUR_SOL := Color(0.2, 0.22, 0.25)
 const COULEUR_ZONE := Color(0.13, 0.15, 0.18)
 const COULEUR_BORD := Color(0.35, 0.85, 1.0)
@@ -46,6 +47,9 @@ func _ready() -> void:
 		var stock := Stock.new()
 		stock.name = "Stock"
 		add_child(stock)
+		var quetes := Quetes.new()
+		quetes.name = "Quetes"
+		add_child(quetes)
 
 
 ## Murets lumineux autour du sol (on ne tombe pas par accident).

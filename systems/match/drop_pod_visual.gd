@@ -6,11 +6,13 @@ extends Node3D
 ## Suit la position du joueur mais pas sa rotation (la souris tourne le joueur, pas la capsule).
 ## Piloté par DropPodRide : land() au sol, open() à l'ouverture.
 
-const MODEL: PackedScene = preload("res://assets/models/props/capsule_largage.gltf")
-const DOOR_ANGLE := -110.0   ## porte pivotant vers l'extérieur sur sa charnière (degrés autour de Y)
+## Coque Tripo + siège et console de la demi-cabine, nœud « Porte » (charnière à gauche),
+## assemblés dans Blender ; sol de la cabine à y = 0 (pieds du joueur), anneau et pieds dessous.
+const MODEL: PackedScene = preload("res://assets/models/props/capsule_joueur.glb")
+const DOOR_ANGLE := 110.0    ## porte pivotant vers l'extérieur sur sa charnière (degrés autour de Y)
 const DOOR_TIME := 0.9       ## durée de l'ouverture de la porte (s)
 const LINGER_TIME := 12.0    ## capsule ouverte laissée au sol avant de disparaître (s)
-const SINK_DEPTH := 5.0      ## profondeur d'enfoncement à la disparition (m)
+const SINK_DEPTH := 6.5     ## profondeur d'enfoncement à la disparition (m)
 const SINK_TIME := 2.5       ## durée de l'enfoncement (s)
 
 var _door: Node3D
@@ -30,13 +32,13 @@ func _ready() -> void:
 	cabin.light_color = Color(0.75, 0.92, 1.0)
 	cabin.light_energy = 0.9
 	cabin.omni_range = 2.8
-	cabin.position.y = 2.9
+	cabin.position.y = 1.8   # plafond de la cabine à 2 m
 	add_child(cabin)
 	_thrust_light = OmniLight3D.new()   # lueur des propulseurs sous la capsule
 	_thrust_light.light_color = Color(1.0, 0.5, 0.15)
 	_thrust_light.light_energy = 3.0
 	_thrust_light.omni_range = 3.0
-	_thrust_light.position.y = -2.6   # assez bas pour ne pas teinter l'intérieur
+	_thrust_light.position.y = -2.2  # assez bas pour ne pas teinter l'intérieur
 	add_child(_thrust_light)
 
 

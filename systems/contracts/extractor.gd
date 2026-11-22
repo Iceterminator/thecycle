@@ -10,10 +10,15 @@ extends ContractSite
 ## Champs utilisés : hold_time, hack_time, points_per_second, level_rates, level_times, track, color.
 
 const HACK_WARN_COOLDOWN_MS := 3000  ## un même piratage ne prévient pas le propriétaire plus souvent
+const VENT_MODEL: PackedScene = preload("res://assets/models/props/bouche_ambrine.glb")
+const MACHINE_MODEL: PackedScene = preload("res://assets/models/props/extracteur_ambrine.glb")
+const VENT_SCALE := 2.8     ## bouche d'1 m de large -> 2,8 m
+const MACHINE_SCALE := 2.1  ## extracteur d'1 m de haut -> 2,1 m
+const MACHINE_Y := 0.35     ## m : l'extracteur posé dans le cratère de la bouche
 
 var owner_id: int = 0          ## synchronisé
 var held_seconds: float = 0.0  ## synchronisé
-var _tank: MeshInstance3D
+var _tank: Node3D
 var _last_warn_ms: int = -HACK_WARN_COOLDOWN_MS
 
 
@@ -28,25 +33,17 @@ func _ready() -> void:
 
 func _build_visual() -> void:
 	add_cylinder_collision(1.0, 2.2)
-	var deposit := CylinderMesh.new()
-	deposit.top_radius = 1.2
-	deposit.bottom_radius = 1.5
-	deposit.height = 0.4
-	deposit.radial_segments = 7
-	var d := make_mesh(deposit, data.color.darkened(0.3), true)
-	d.position.y = 0.2
-	add_child(d)
-	var tank := CylinderMesh.new()
-	tank.top_radius = 0.7
-	tank.bottom_radius = 0.8
-	tank.height = 1.8
-	_tank = make_mesh(tank, Color(0.55, 0.58, 0.62))  # le réservoir n'apparaît qu'une fois l'extracteur posé
-	_tank.position.y = 1.3
+	var vent: Node3D = VENT_MODEL.instantiate()
+	vent.scale = Vector3.ONE * VENT_SCALE
+	add_child(vent)
+	_tank = MACHINE_MODEL.instantiate()  # l'extracteur n'apparaît qu'une fois posé
+	_tank.scale = Vector3.ONE * MACHINE_SCALE
+	_tank.position.y = MACHINE_Y
 	add_child(_tank)
 
 
 func _label_height() -> float:
-	return 3.2
+	return 3.4
 
 
 func current_rate() -> float:

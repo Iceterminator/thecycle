@@ -7,7 +7,8 @@ extends Resource
 @export var display_name: String = "Cristal"
 @export var difficulty_name: String = "facile"
 @export var color: Color = Color(0.3, 0.9, 1.0)   ## teinte des prismes (appliquée par le jeu)
-@export var model: PackedScene                   ## modèle 3D : socle + maillage « Cristal »
+@export var model: PackedScene                   ## modèle 3D (texture peinte ; ancien format : maillage « Cristal » teinté)
+@export var model_scale: float = 1.0             ## échelle du modèle (les GLB Tripo font 1 m)
 
 @export_group("Vagues")
 @export var waves: Array[CampData] = []
@@ -16,6 +17,7 @@ extends Resource
 
 @export_group("Foreuse")
 @export var drill_health: float = 800.0
+@export var drill_scale: float = 1.0   ## échelle de la foreuse : ses pieds doivent enjamber le cristal
 
 @export_group("Récompense")
 @export var objective_points: int = 100       ## points d'objectif « Forage » gagnés à l'extraction

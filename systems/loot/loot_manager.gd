@@ -69,7 +69,7 @@ func _on_drop_pod_requested(item_id: StringName, position: Vector3, amount: int)
 		"item": String(item_id),
 		"amount": amount,
 		"ammo": -1,
-		"pos": landing,
+		"pos": landing + Vector3.UP * Config.DROP_POD_ITEM_HEIGHT,   # sur le plateau de la capsule
 	})
 	await get_tree().create_timer(Config.DROP_POD_LIFETIME).timeout
 	if is_instance_valid(pod):

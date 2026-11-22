@@ -1,5 +1,6 @@
 extends "res://tests/net_test_aides.gd"
-## Drones en panne : l'hôte pose le site ; l'approche du client fait apparaître la meute.
+## Drones en panne : l'hôte pose le site ; drones invulnérables tant que le client ne les a pas
+## réactivés (E maintenu sur un drone), ce qui fait apparaître la meute.
 ## L'hôte tue la meute et fixe l'état des drones (75 %, intact, détruit) ; le client relance
 ## les deux drones restants (E maintenu) : +70 puis +100 points d'objectif, puis le décollage
 ## commence (l'hôte reçoit « Empêchez le décollage ! »). Le porteur tient : +3 Fame au client.
@@ -23,11 +24,20 @@ func run_host() -> void:
 	if not check(site != null, "site de drones posé"):
 		return
 	send_step("site", String(site.name))
-	if not await wait_until(func() -> bool: return site.state == DroneSite.State.ACTIVE, 20.0, "meute déclenchée par l'approche du client"):
+	if not await wait_step("pres", 30.0):
+		return
+	await wait(1.0)
+	if not check(site.state == DroneSite.State.WAITING and _pack(site).is_empty() and not site.part_can_be_hit(0), "client à côté d'un drone, sans E : pas de meute, drones invulnérables"):
+		return
+	send_step("e")
+	if not await wait_until(func() -> bool: return site.state == DroneSite.State.ACTIVE, 20.0, "meute déclenchée par le E du client sur un drone"):
 		return
 	var pack := _pack(site)
 	if not check(not pack.is_empty(), "la meute attaque les drones (%d monstres)" % pack.size()):
 		return
+	for m in monsters():  # drones à 20-40 m : on dégage aussi les camps de la carte proches
+		if m.global_position.distance_to(site.global_position) < 90.0:
+			kill_monster(m, cid)
 	for m in pack:
 		kill_monster(m, cid)
 	var data := site.data
@@ -57,7 +67,12 @@ func run_client() -> void:
 	if not await wait_until(func() -> bool: return world().has_node(path), 5.0, "site reçu"):
 		return
 	var site := world().get_node(path) as DroneSite
-	await move_self_and_settle(ground(SPOT + Vector2(0.0, -2.0)))
+	var premier := site.get_node("Drone0") as ContractPart
+	await move_self_and_settle(premier.global_position + Vector3(1.5, 0.3, 0.0))
+	send_step("pres")
+	if not await wait_step("e"):
+		return
+	await hold_interact(premier, Config.match_rules.collect_hold_time)
 	if not await wait_step("pret"):
 		return
 	for i in 2:

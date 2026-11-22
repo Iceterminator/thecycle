@@ -6,6 +6,9 @@ extends ContractSite
 ## Un seul relais est actif à la fois (uplink_first_time, uplink_active_time) : les autres sont éteints.
 ## Champs utilisés : hold_time, points_per_second, color.
 
+const MODEL: PackedScene = preload("res://assets/models/props/relais_satellite.glb")
+const MODEL_SCALE := 3.5  ## modèle d'1 m de haut -> 3,5 m
+
 var owner_id: int = 0  ## synchronisé
 var _was_active: bool = false  ## serveur : état précédent (annonce à l'activation)
 
@@ -20,30 +23,18 @@ func _ready() -> void:
 
 
 func _build_visual() -> void:
-	add_cylinder_collision(0.6, 4.0)
-	var pole := CylinderMesh.new()
-	pole.top_radius = 0.15
-	pole.bottom_radius = 0.4
-	pole.height = 4.0
-	var p := make_mesh(pole, Color(0.6, 0.6, 0.65))
-	p.position.y = 2.0
-	add_child(p)
-	var dish := CylinderMesh.new()
-	dish.top_radius = 1.3
-	dish.bottom_radius = 0.2
-	dish.height = 0.5
-	var d := make_mesh(dish, Color(0.85, 0.85, 0.9))
-	d.position = Vector3(0, 4.1, 0)
-	d.rotation.x = deg_to_rad(35)
-	add_child(d)
+	add_cylinder_collision(0.9, 3.5)
+	var model: Node3D = MODEL.instantiate()
+	model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(model)
 	var lamp := make_mesh(SphereMesh.new(), data.color, true)
 	lamp.scale = Vector3.ONE * 0.4
-	lamp.position.y = 4.6
+	lamp.position.y = 4.0
 	add_child(lamp)
 
 
 func _label_height() -> float:
-	return 5.6
+	return 5.0
 
 
 # --- Rotation : un seul relais actif à la fois (calculée sur le temps de partie) --------------
@@ -67,6 +58,9 @@ static func _uid_of(node: Node) -> int:
 ## Secondes avant l'activation de ce relais (négatif ou nul : activé ou déjà passé).
 func _starts_in() -> float:
 	var rules := Config.match_rules
+	var world := get_parent().get_parent() as World
+	if world and world.match_manager and world.match_manager.phase == MatchManager.Phase.SALLE_TEST:
+		return -1.0  # salle de test (pas d'horloge) : toujours actif
 	return rules.uplink_first_time + _rank() * rules.uplink_active_time - _elapsed()
 
 

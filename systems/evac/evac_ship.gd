@@ -17,9 +17,9 @@ const HULL_COLOR := Color(0.55, 0.58, 0.62)
 const BAY_COLOR := Color(0.3, 0.9, 0.6)
 const PROGRESS_SEND_INTERVAL := 0.1  ## s entre deux envois de progression au joueur
 ## Soute (coordonnées locales) : |x| < BAY_HALF.x, |z| < BAY_HALF.y, pieds entre ces hauteurs.
-const BAY_HALF := Vector2(3.7, 4.7)
-const BAY_MIN_Y := 1.3
-const BAY_MAX_Y := 4.2
+const BAY_HALF := Vector2(1.7, 3.6)   ## soute du modèle (evac_ship_build.gd)
+const BAY_MIN_Y := 2.3
+const BAY_MAX_Y := 5.6
 
 ## Joueurs (Players de World), donné par World avant l'ajout à l'arbre.
 var players_root: Node3D

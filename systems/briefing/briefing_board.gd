@@ -6,6 +6,9 @@ extends Node3D
 
 const BuildRoom := preload("res://systems/briefing/briefing_room_build.gd")
 const PANEL_SIZE := Vector2(6.4, 3.6)
+const FRAME_MODEL: PackedScene = preload("res://assets/models/props/tableau_briefing.glb")
+const FRAME_SCALE := Vector3(6.7, 6.07, 2.0)   ## cadre de 6,7 x 3,9 m, aminci (0,34 m d'épaisseur)
+const FACE_Z := 0.25                          ## textes et logos juste devant l'écran du cadre
 const TITLE := Color(1.0, 0.62, 0.26)
 const TEXT := Color(0.9, 0.96, 1.0)
 const REFRESH := 0.25
@@ -23,16 +26,16 @@ var _refresh_left: float = 0.0
 
 func _ready() -> void:
 	# Le nœud regarde vers +z (rotation donnée par la salle) : le panneau est dans le plan xy.
-	BuildRoom.box(self, Vector3(PANEL_SIZE.x + 0.3, PANEL_SIZE.y + 0.3, 0.08), Vector3(0, 0, -0.06),
-			BuildRoom.material(Color(0.35, 0.85, 1.0), 0.0, 0.5, Color(0.35, 0.85, 1.0), 1.5), false)
-	BuildRoom.box(self, Vector3(PANEL_SIZE.x, PANEL_SIZE.y, 0.1), Vector3.ZERO,
-			BuildRoom.material(Color(0.03, 0.05, 0.08), 0.2, 0.4), false)
-	_label("QUÊTES DE LA PARTIE", 72, TITLE, Vector3(0, PANEL_SIZE.y / 2.0 - 0.35, 0.06))
+	var frame := FRAME_MODEL.instantiate() as Node3D
+	frame.scale = FRAME_SCALE
+	frame.position = Vector3(0, -FRAME_SCALE.y * 0.643 / 2.0, 0.05)   # GLB : 1 x 0,643 m, pied à y = 0
+	add_child(frame)
+	_label("QUÊTES DE LA PARTIE", 72, TITLE, Vector3(0, PANEL_SIZE.y / 2.0 - 0.35, FACE_Z))
 	_grid = Node3D.new()
-	_grid.position = Vector3(0, 0, 0.06)
+	_grid.position = Vector3(0, 0, FACE_Z)
 	add_child(_grid)
-	_waiting = _label("Tirage des quêtes…", 44, TEXT, Vector3(0, 0.1, 0.06))
-	_status = _label("", 48, TITLE, Vector3(0, -PANEL_SIZE.y / 2.0 + 0.35, 0.06))
+	_waiting = _label("Tirage des quêtes…", 44, TEXT, Vector3(0, 0.1, FACE_Z))
+	_status = _label("", 48, TITLE, Vector3(0, -PANEL_SIZE.y / 2.0 + 0.35, FACE_Z))
 
 
 func _process(delta: float) -> void:

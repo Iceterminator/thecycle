@@ -4,14 +4,16 @@
 [ext_resource type="Texture2D" path="res://assets/icons/quests/facility.png" id="2_icon"]
 
 [resource]
-; Origine : Power Facilities. Estimé : rien.
+; Origine : Power Facilities. Choix du remake : 1 point par nœud activé (x3) + 1 pour l'ordinateur ;
+; paliers 10 / 10 / 10 / 20 Fame, plafonnés à 4 (une seule station rapporte). Crédits 2 x vp, XP 50 x vp.
 script = ExtResource("1_t")
 id = &"station"
 display_name = "Station de recherche"
 color = Color(0.35, 0.6, 1, 1)
 icon = ExtResource("2_icon")
-thresholds = PackedInt32Array(1, 3, 6, 10, 15, 21, 28, 36, 45, 55)
-rewards = PackedInt32Array(20, 50, 100, 150, 225, 300, 400, 500, 600, 750)
-credit_rewards = PackedInt32Array(40, 100, 200, 300, 450, 600, 800, 1000, 1200, 1500)
-xp_rewards = PackedInt32Array(1000, 2500, 5000, 7500, 11250, 15000, 20000, 25000, 30000, 37500)
+thresholds = PackedInt32Array(1, 2, 3, 4)
+rewards = PackedInt32Array(10, 10, 10, 20)
+credit_rewards = PackedInt32Array(20, 20, 20, 40)
+xp_rewards = PackedInt32Array(500, 500, 500, 1000)
+max_tiers = 4
 faction = 1

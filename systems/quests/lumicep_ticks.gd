@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 			left = interval
 			var angle := randf() * TAU
 			var pos := player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * randf_range(12.0, 16.0)
-			pos.y = MapTerrain.height_at(pos.x, pos.z)
+			pos.y = maxf(player.global_position.y, MapTerrain.height_at(pos.x, pos.z))  # salle de test : plateforme hors carte
 			Events.wave_spawn_requested.emit(player, TIQUE, pos, 1.0, 1.0)
 		_tick_timers[peer] = left
 

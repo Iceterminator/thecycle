@@ -51,6 +51,8 @@ static func refresh_quests(o: MapOverlay) -> void:
 		var previous := track.threshold(tier - 1) if tier > 0 else 0
 		var next := track.threshold(tier)
 		var text := "%s%d / %d  → +%d" % ["" if track.icon else track.display_name + "  ", pts, next, track.reward(tier)]
+		if track.is_maxed(pts):  # plafond de paliers
+			text = "%s%d  palier max" % ["" if track.icon else track.display_name + "  ", pts]
 		var rate: float = rates.get(track.resource_path, 0.0)
 		if rate > 0.0:
 			text += "  (+%.1f/s)" % rate

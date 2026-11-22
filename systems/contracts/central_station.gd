@@ -101,7 +101,7 @@ func _spawn_guard(in_zone: Array[Player], delta: float) -> void:
 	_guard_timer = 0.0
 	var angle := randf() * TAU
 	var pos := global_position + Vector3(cos(angle), 0.0, sin(angle)) * (data.zone_radius + randf_range(8.0, 14.0))
-	pos.y = MapTerrain.height_at(pos.x, pos.z)
+	pos.y = maxf(global_position.y, MapTerrain.height_at(pos.x, pos.z))  # salle de test : plateforme hors carte
 	Events.wave_spawn_requested.emit(in_zone.pick_random(), data.guards.pick_random(), pos,
 			data.monster_health_mult, data.monster_damage_mult)
 

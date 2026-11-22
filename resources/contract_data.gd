@@ -17,6 +17,7 @@ extends Resource
 @export_group("Récompense")
 @export var track: ObjectiveTrack                ## objectif à paliers (relais, Ambrine, cœur, collecteurs) ; vide = Fame directs
 @export var points: int = 100                   ## points ponctuels / par unité (d'objectif si `track`, sinon de Fame)
+@export var node_points: int = 0               ## station de recherche : points d'objectif par nœud activé
 @export var points_per_second: float = 0.0      ## gain continu (relais, cœur, extracteur)
 @export var level_rates: PackedFloat32Array = PackedFloat32Array()  ## extracteur : pts/s de chaque niveau (vide = points_per_second)
 @export var level_times: PackedFloat32Array = PackedFloat32Array()  ## extracteur : secondes tenues pour atteindre chaque niveau
@@ -33,8 +34,9 @@ extends Resource
 @export var monster_damage_mult: float = 1.0
 
 @export_group("Drones")
-@export var trigger_radius: float = 60.0        ## un joueur à cette distance du site fait apparaître la meute (m)
-@export var pack: CampData                      ## meute déjà sur place, qui attaque les drones
+@export var drone_distance_min: float = 20.0     ## distance porteur - drone en panne (m), drones répartis en triangle
+@export var drone_distance_max: float = 40.0
+@export var pack: CampData                      ## meute qui attaque les drones quand un joueur les réactive (E)
 @export var launch_time: float = 60.0           ## durée du décollage du porteur (s)
 @export var carrier_health: float = 1500.0      ## PV du porteur pendant son décollage
 @export var launch_fame: int = 3                ## Fame du joueur qui a déclenché un décollage réussi

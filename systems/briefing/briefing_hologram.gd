@@ -5,6 +5,9 @@ extends Node3D
 ## rafraîchis : les quêtes apparaissent juste après l'ouverture de la salle). Visuel seulement.
 
 const BuildRoom := preload("res://systems/briefing/briefing_room_build.gd")
+const TABLE_MODEL: PackedScene = preload("res://assets/models/props/table_hologramme.glb")
+const TABLE_SCALE := Vector3(4.4, 2.04, 4.4)   ## GLB de 1 m : table de 4,4 m, 1 m de haut (aplatie)
+const TABLE_TOP := 0.97                         ## dessus de la table (m)
 const SCALE := 0.014           ## 300 m -> 4,2 m
 const HEIGHT_GAIN := 1.8       ## relief exagéré
 const STEP := 5.0              ## pas de la grille (m de carte)
@@ -20,16 +23,13 @@ var _refresh_left: float = 0.5
 
 
 func _ready() -> void:
-	var pedestal := BuildRoom.material(Color(0.07, 0.08, 0.1), 0.7, 0.3)
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 2.4
-	cylinder.bottom_radius = 2.7
-	cylinder.height = 0.9
-	_add_mesh(cylinder, Vector3(0, 0.45, 0), pedestal)
+	var table := TABLE_MODEL.instantiate() as Node3D
+	table.scale = TABLE_SCALE
+	add_child(table)
 	var halo := TorusMesh.new()
-	halo.inner_radius = 2.35
-	halo.outer_radius = 2.5
-	_add_mesh(halo, Vector3(0, 0.92, 0), BuildRoom.material(TINT, 0.0, 0.5, TINT, 4.0))
+	halo.inner_radius = 2.0
+	halo.outer_radius = 2.1
+	_add_mesh(halo, Vector3(0, TABLE_TOP + 0.03, 0), BuildRoom.material(TINT, 0.0, 0.5, TINT, 4.0))
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = _terrain_mesh()
 	terrain.material_override = _holo_material()

@@ -5,13 +5,25 @@ extends Node3D
 ## Config.DROP_POD_FALL_TIME, puis la capsule s'ouvre en pétales.
 ## L'objet acheté est un Pickup séparé, posé par le LootManager à l'atterrissage.
 
+const CORE_MODEL: PackedScene = preload("res://assets/models/props/capsule_coeur.glb")
+const PETAL_MODEL: PackedScene = preload("res://assets/models/props/capsule_petale.glb")
+const NOSE_MODEL: PackedScene = preload("res://assets/models/props/capsule_nez.glb")
 const PETALS := 4
+# Échelles des GLB Tripo (1 m de côté) et placement des charnières sur le socle.
+const CORE_SCALE := 1.5     ## socle de 1,5 m ; plateau à 1,15 m (Config.DROP_POD_ITEM_HEIGHT)
+const PETAL_SCALE := 1.3    ## pétale de 1,3 m de long, charnière au bout large (z = -0,5 du GLB)
+const NOSE_SCALE := 2.0     ## dôme : la capsule fermée pendant la chute
+const HINGE_RADIUS := 0.6   ## distance des charnières à l'axe (m)
+const HINGE_Y := 0.12       ## hauteur des charnières (dessus du socle)
+const OPEN_ANGLE := -90.0   ## pétales rabattus à plat, nervures vers le haut
+## Pétale debout : longueur (z du GLB) vers le haut, nervures (y du GLB) vers l'axe.
+const PETAL_BASIS := Basis(Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0))
 
 var _elapsed: float = 0.0
 var _landed: bool = false
 var _body: Node3D
 var _trail: MeshInstance3D
-var _nose: MeshInstance3D
+var _nose: Node3D
 var _petals: Array[Node3D] = []
 var _flash: OmniLight3D
 
@@ -36,65 +48,41 @@ func _land() -> void:
 	_landed = true
 	_body.position.y = 0.0
 	_trail.visible = false
-	_nose.visible = false
+	_nose.visible = false   # le dôme s'efface : les pétales, debout, se rabattent
 	var tween := create_tween().set_parallel()
 	for petal in _petals:
-		tween.tween_property(petal, "rotation:x", deg_to_rad(-75.0), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		petal.visible = true
+		tween.tween_property(petal, "rotation:x", deg_to_rad(OPEN_ANGLE), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_flash.light_energy = 6.0
 	tween.tween_property(_flash, "light_energy", 0.0, 0.6)
 
 
 func _build() -> void:
-	var shell_mat := StandardMaterial3D.new()
-	shell_mat.albedo_color = Color(0.85, 0.87, 0.9)
-	shell_mat.metallic = 0.4
-	var accent_mat := StandardMaterial3D.new()
-	accent_mat.albedo_color = Color(0.95, 0.55, 0.15)
-	accent_mat.emission_enabled = true
-	accent_mat.emission = Color(0.95, 0.45, 0.1)
-
 	_body = Node3D.new()
 	add_child(_body)
 
-	# Socle.
-	var base := MeshInstance3D.new()
-	var base_mesh := CylinderMesh.new()
-	base_mesh.top_radius = 0.65
-	base_mesh.bottom_radius = 0.75
-	base_mesh.height = 0.2
-	base_mesh.radial_segments = 8
-	base.mesh = base_mesh
-	base.material_override = accent_mat
-	base.position.y = 0.1
-	_body.add_child(base)
+	# Cœur : socle à 4 charnières et pilier à plateau (l'objet acheté y est posé).
+	var core := CORE_MODEL.instantiate() as Node3D
+	core.scale = Vector3.ONE * CORE_SCALE
+	_body.add_child(core)
 
-	# 4 pétales : pivot au bas de la paroi, ils s'ouvrent vers l'extérieur.
+	# 4 pétales, cachés sous le dôme pendant la chute, rabattus à l'atterrissage.
 	for i in PETALS:
 		var pivot := Node3D.new()
 		pivot.rotation.y = TAU * i / PETALS
 		var hinge := Node3D.new()
-		hinge.position = Vector3(0, 0.2, -0.55)
+		hinge.position = Vector3(0, HINGE_Y, -HINGE_RADIUS)
+		hinge.visible = false
 		pivot.add_child(hinge)
-		var panel := MeshInstance3D.new()
-		var panel_mesh := BoxMesh.new()
-		panel_mesh.size = Vector3(0.8, 1.3, 0.08)
-		panel.mesh = panel_mesh
-		panel.material_override = shell_mat
-		panel.position.y = 0.65
-		hinge.add_child(panel)
+		var petal := PETAL_MODEL.instantiate() as Node3D
+		petal.transform = Transform3D(PETAL_BASIS.scaled(Vector3.ONE * PETAL_SCALE), Vector3(0, 0.5 * PETAL_SCALE, 0))
+		hinge.add_child(petal)
 		_body.add_child(pivot)
 		_petals.append(hinge)
 
-	# Nez conique (disparaît à l'ouverture).
-	_nose = MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.6
-	cone.height = 0.6
-	cone.radial_segments = 8
-	_nose.mesh = cone
-	_nose.material_override = accent_mat
-	_nose.position.y = 1.8
+	# Dôme : la capsule fermée (disparaît à l'ouverture).
+	_nose = NOSE_MODEL.instantiate() as Node3D
+	_nose.scale = Vector3.ONE * NOSE_SCALE
 	_body.add_child(_nose)
 
 	# Traînée lumineuse au-dessus pendant la chute.

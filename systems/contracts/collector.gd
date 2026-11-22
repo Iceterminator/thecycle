@@ -4,23 +4,19 @@ extends ContractSite
 ## dépose tout (Config.match_rules.collect_hold_time) -> data.points par unité.
 ## Champs utilisés : resource_item, points, color.
 
+const MODEL: PackedScene = preload("res://assets/models/props/collecteur.glb")
+const MODEL_SCALE := 2.5  ## modèle d'1 m de haut -> 2,5 m
+
 
 func _build_visual() -> void:
-	add_cylinder_collision(0.8, 2.0)
-	var body := BoxMesh.new()
-	body.size = Vector3(1.4, 2.0, 1.0)
-	var b := make_mesh(body, Color(0.45, 0.47, 0.5))
-	b.position.y = 1.0
-	add_child(b)
-	var screen := BoxMesh.new()
-	screen.size = Vector3(1.0, 0.6, 0.05)
-	var s := make_mesh(screen, data.color, true)
-	s.position = Vector3(0, 1.4, 0.53)
-	add_child(s)
+	add_cylinder_collision(0.8, 2.5)
+	var model: Node3D = MODEL.instantiate()
+	model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(model)
 
 
 func _label_height() -> float:
-	return 3.0
+	return 3.3
 
 
 func _refresh() -> void:

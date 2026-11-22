@@ -24,6 +24,6 @@ static func create(data: Dictionary) -> Node:
 		return crystal
 	var node: Node3D = CONTRACT_SCRIPTS[kind].new()
 	node.name = "%s_%d" % [String(kind).capitalize(), data["uid"]]
-	node.setup(load(data["data"]) as ContractData)
 	node.position = data["pos"]
+	node.setup(load(data["data"]) as ContractData)  # après la position : le visuel peut en dépendre (DroneSite)
 	return node

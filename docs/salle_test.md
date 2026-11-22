@@ -26,9 +26,18 @@ Plateforme hors carte (`SalleTest.ORIGIN`), plan dans `salle_test_plan.gd` :
   pas d'IA ni de déplacement), réapparaissent après leur mort.
 - **Galerie** (visuel local) : une dalle par texture de `assets/textures/sol/`, puis une colonne par biome avec tous ses
   modèles de décor par catégorie (`salle_test_galerie.gd`).
+- **Quêtes** (`salle_test_quetes.gd`, serveur) : grille 3 x 3 au fond (`Plan.quetes()`) : cristaux niveaux 1 à 3,
+  relais satellite (toujours actif en phase `SALLE_TEST`, `uplink.gd`), filon de 3 bouches d'Ambrine, collecteur de
+  Lumicèpes (+ 5 points de Lumicèpes donnés au `LumicepTicks`, retirés en quittant la salle), station de recherche,
+  station centrale (ouverte directement), sauvetage de drones. Créées par les vrais signaux
+  (`Events.crystal_spawn_requested` / `contract_spawn_requested`) ; une quête absente est recréée, un cristal fini
+  ou échoué est retiré après 10 s. Pas de navmesh : les monstres des vagues vont tout droit. Les vagues naissent à la
+  hauteur du site (`maxf(site.y, relief)`), sinon elles tomberaient sous la plateforme. Éclats d'orage, cristal de
+  surtension et Lumicèpes : objets de l'armurerie.
 - **Téléporteur** (`salle_test_sortie.gd`) : E ramène tout le serveur au lobby.
 
 Nouvel objet, arme, capacité ou modèle de biome : il apparaît tout seul dans la salle (rien à déclarer).
+Nouveau type de quête : l'ajouter à `Plan.quetes()`.
 
 ## Capacités au sol
 Chaque capacité de `data/abilities/` a un objet (`ItemData.Kind.ABILITY`, créé par `Items`) : on la ramasse (E), puis

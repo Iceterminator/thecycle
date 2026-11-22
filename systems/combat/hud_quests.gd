@@ -50,6 +50,9 @@ static func _add_track_row(hud: CombatHud, path: String, points: Dictionary, rat
 	var previous := track.threshold(tier - 1) if tier > 0 else 0
 	var ratio := float(pts - previous) / maxf(goal - previous, 1.0)
 	var text := _mark(hud, String(track.id)) + "%d / %d   -   ★ %d" % [pts, goal, track.reward(tier)]
+	if track.is_maxed(pts):  # plafond de paliers : plus rien à gagner
+		ratio = 1.0
+		text = _mark(hud, String(track.id)) + "%d   -   palier max" % pts
 	var rate: float = rates.get(path, 0.0)
 	if rate > 0.0:
 		text += "   (Production : %s/seconde)" % String.num(rate, 1).replace(".", ",")

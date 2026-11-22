@@ -3,7 +3,7 @@ extends RefCounted
 ## du décollage, et changement de cible quand un drone disparaît.
 
 
-## Meute déjà sur place : elle attaque les drones encore intacts.
+## Meute (réveillée par le premier E sur un drone) : elle attaque les drones encore intacts.
 static func spawn_pack(site: DroneSite) -> void:
 	if site.data.pack:
 		_spawn(site, site.data.pack.roll(), site.alive_drone_parts())
@@ -43,15 +43,6 @@ static func clear(site: DroneSite) -> void:
 	for m in site.alive_monsters():
 		m.queue_free()
 	site.forget_monsters()
-
-
-## Premier joueur vivant à portée de déclenchement du site (null si aucun).
-static func player_near(site: DroneSite) -> Player:
-	for node in site.players_root().get_children():
-		var player := node as Player
-		if player and player.can_be_hit() and player.global_position.distance_to(site.global_position) <= site.data.trigger_radius:
-			return player
-	return null
 
 
 ## Message d'alerte aux joueurs autres que `except_id`.

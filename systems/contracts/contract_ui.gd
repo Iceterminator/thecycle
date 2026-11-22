@@ -99,7 +99,7 @@ static func _tiers_text(track: ObjectiveTrack) -> String:
 	if track.id == &"prime":
 		return "%d Fame par joueur éliminé tant que la Prime est active" % Config.economy.bounty_kill_fame
 	var parts: PackedStringArray = []
-	for tier in 3:
+	for tier in (track.max_tiers if track.max_tiers > 0 else 3):
 		parts.append("%d pts (★ %d)" % [track.threshold(tier), track.reward(tier)])
 	return "Paliers : " + "  /  ".join(parts)
 

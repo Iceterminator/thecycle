@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/world.gd" id="1_world"]
 [ext_resource type="Material" path="res://systems/rendu/ciel.tres" id="30_ciel"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/camps/camp_lvl2.tres" id="7_camp2"]
 [ext_resource type="Script" path="res://systems/quests/quest_manager.gd" id="8_quests"]
 [ext_resource type="Script" path="res://systems/map/map_terrain.gd" id="22_terrain"]
+[ext_resource type="PackedScene" uid="uid://do0gqo6wxm8ki" path="res://assets/models/props/plateforme_evac.glb" id="23_pad"]
 
 [sub_resource type="Sky" id="Sky_1"]
 sky_material = ExtResource("30_ciel")
@@ -83,13 +84,14 @@ directional_shadow_max_distance = 150.0
 [node name="Terrain" type="StaticBody3D" parent="Map"]
 script = ExtResource("22_terrain")
 
-[node name="EvacPad" type="CSGCylinder3D" parent="Map"]
+[node name="EvacPad" type="CSGBox3D" parent="Map"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 use_collision = true
-radius = 10.0
-height = 0.5
-sides = 24
+size = Vector3(20.2, 0.5, 20.5)
 material = SubResource("Mat_evac")
+
+[node name="EvacPadModel" parent="Map" instance=ExtResource("23_pad")]
+transform = Transform3D(20.5, 0, 0, 0, 5.65, 0, 0, 0, 20.5, 0, 0, 0)
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

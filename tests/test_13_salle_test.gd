@@ -1,8 +1,9 @@
 extends "res://tests/net_test_aides.gd"
 ## Salle de test : au lobby il n'y a que la salle de briefing (pas de carte) ; le client demande la
 ## salle de test (Niveaux.request_salle_test) -> phase SALLE_TEST, salle construite des deux côtés,
-## salle de briefing supprimée, objets de l'armurerie et monstres figés posés par le serveur ; le
-## client ramasse une capacité ; le téléporteur (Interactor) ramène tout le monde au lobby.
+## salle de briefing supprimée, objets de l'armurerie, monstres figés et quêtes de la zone QUÊTES posés
+## par le serveur ; le client ramasse une capacité ; le téléporteur (Interactor) ramène tout le
+## monde au lobby.
 
 const Plan := preload("res://systems/salle_test/salle_test_plan.gd")
 
@@ -20,6 +21,9 @@ func run_host() -> void:
 	var monstres_attendus := Plan.bestiaire().size()
 	if not await wait_until(func() -> bool: return monsters().size() == monstres_attendus, 10.0, "%d monstres figés" % monstres_attendus):
 		return
+	var quetes_attendues := Plan.quetes().size()
+	if not await wait_until(func() -> bool: return _quetes_salle() == quetes_attendues, 10.0, "%d quêtes posées dans la zone QUÊTES" % quetes_attendues):
+		return
 	var m := monsters()[0]
 	var pos := m.global_position
 	await wait(1.5)
@@ -27,7 +31,8 @@ func run_host() -> void:
 		return
 	if not await wait_step("fin_client", 60.0):
 		return
-	check(monsters().is_empty() and _objets_salle() == 0, "retour au lobby : monstres et objets retirés")
+	await wait_until(func() -> bool: return _quetes_salle() == 0 and monsters().is_empty() and _objets_salle() == 0, 5.0,
+			"retour au lobby : quêtes, monstres et objets retirés")
 
 
 func run_client() -> void:
@@ -70,3 +75,11 @@ func _capacite() -> Pickup:
 		if node is Pickup and (node as Pickup).item.kind == ItemData.Kind.ABILITY and not (node as Pickup).is_taken():
 			return node
 	return null
+
+
+func _quetes_salle() -> int:
+	var n := 0
+	for node in world().get_node("Crystals").get_children():
+		if not node.is_queued_for_deletion():
+			n += 1
+	return n
